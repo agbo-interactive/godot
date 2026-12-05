@@ -250,6 +250,8 @@ static bool init_fullscreen = false;
 static bool init_maximized = false;
 static bool init_windowed = false;
 static bool init_always_on_top = false;
+static bool init_minimized = false;
+static bool init_no_focus = false;
 static bool init_use_custom_pos = false;
 static bool init_use_custom_screen = false;
 static Vector2 init_custom_pos;
@@ -634,8 +636,10 @@ void Main::print_help(const char *p_binary) {
 	print_help_title("Display options");
 	print_help_option("-f, --fullscreen", "Request fullscreen mode.\n");
 	print_help_option("-m, --maximized", "Request a maximized window.\n");
+	print_help_option("--minimized", "Request a minimized window.\n");
 	print_help_option("-w, --windowed", "Request windowed mode.\n");
 	print_help_option("-t, --always-on-top", "Request an always-on-top window.\n");
+	print_help_option("--no-focus", "Request a main window that never takes focus (the app isn't activated for it either).\n");
 	print_help_option("--resolution <W>x<H>", "Request window resolution.\n");
 	print_help_option("--position <X>,<Y>", "Request window position.\n");
 	print_help_option("--screen <N>", "Request window screen.\n");
@@ -1343,6 +1347,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "-m" || arg == "--maximized") { // force maximized window
 			init_maximized = true;
 			window_mode = DisplayServerEnums::WINDOW_MODE_MAXIMIZED;
+		} else if (arg == "--minimized") { // force minimized window
+			init_minimized = true;
 		} else if (arg == "-w" || arg == "--windowed") { // force windowed window
 
 			init_windowed = true;
@@ -1435,6 +1441,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		} else if (arg == "-t" || arg == "--always-on-top") { // force always-on-top window
 
 			init_always_on_top = true;
+		} else if (arg == "--no-focus") { // force a main window that never takes focus
+			init_no_focus = true;
 		} else if (arg == "--resolution") { // force resolution
 
 			if (N) {
@@ -3291,6 +3299,14 @@ Error Main::setup2(bool p_show_boot_logo) {
 			context = DisplayServerEnums::CONTEXT_PROJECTMAN;
 		} else {
 			context = DisplayServerEnums::CONTEXT_ENGINE;
+		}
+
+		// Command-line requests that must hold from the window's creation, ahead of the project settings read above.
+		if (init_minimized) {
+			window_mode = DisplayServerEnums::WINDOW_MODE_MINIMIZED;
+		}
+		if (init_no_focus) {
+			window_flags |= DisplayServerEnums::WINDOW_FLAG_NO_FOCUS_BIT;
 		}
 
 		if (init_embed_parent_window_id) {

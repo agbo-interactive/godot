@@ -1960,7 +1960,7 @@ void DisplayServerWindows::show_window(DisplayServerEnums::WindowID p_id) {
 		SetForegroundWindow(wd.hWnd); // Slightly higher priority.
 		SetFocus(wd.hWnd); // Set keyboard focus.
 	} else if (wd.minimized) {
-		ShowWindow(wd.hWnd, SW_SHOWMINIMIZED);
+		ShowWindow(wd.hWnd, wd.no_focus ? SW_SHOWMINNOACTIVE : SW_SHOWMINIMIZED);
 	} else if (wd.no_focus) {
 		// https://docs.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-showwindow
 		ShowWindow(wd.hWnd, SW_SHOWNA);
