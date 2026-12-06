@@ -161,6 +161,8 @@ class OS : public Object {
 
 	LoggerBind *logger_bind = nullptr;
 
+	LoggerBind *_get_logger_bind();
+
 protected:
 	static void _bind_methods();
 	static inline OS *singleton = nullptr;
@@ -315,6 +317,8 @@ public:
 	void add_logger(RequiredParam<Logger> p_logger);
 	void remove_logger(RequiredParam<Logger> p_logger);
 	void remove_script_loggers(const ScriptLanguage *p_script);
+	void set_engine_loggers_enabled(bool p_enabled);
+	bool is_engine_loggers_enabled() const;
 
 	static OS *get_singleton() { return singleton; }
 

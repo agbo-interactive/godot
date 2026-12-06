@@ -662,6 +662,12 @@
 				[b]Note:[/b] To check whether the Godot binary used to run the project is an export template (debug or release), use [code]OS.has_feature("template")[/code] instead.
 			</description>
 		</method>
+		<method name="is_engine_loggers_enabled" qualifiers="const">
+			<return type="bool" />
+			<description>
+				Returns [code]true[/code] unless [method set_engine_loggers_enabled] turned the engine's own loggers off.
+			</description>
+		</method>
 		<method name="is_keycode_unicode" qualifiers="const">
 			<return type="bool" />
 			<param index="0" name="code" type="int" />
@@ -823,6 +829,14 @@
 			<return type="void" />
 			<description>
 				On macOS (sandboxed applications only), this function clears list of user selected folders accessible to the application.
+			</description>
+		</method>
+		<method name="set_engine_loggers_enabled">
+			<return type="void" />
+			<param index="0" name="enabled" type="bool" />
+			<description>
+				If [param enabled] is [code]false[/code], messages and errors reach only the loggers added with [method add_logger], in the order they were added. The engine's own loggers (the terminal output and the log file enabled by [member ProjectSettings.debug/file_logging/enable_file_logging]) are skipped until this is called again with [code]true[/code], the default.
+				[b]Note:[/b] The engine does not turn its loggers back on when the last custom logger is removed: with none left, messages go nowhere.
 			</description>
 		</method>
 		<method name="set_environment" qualifiers="const">

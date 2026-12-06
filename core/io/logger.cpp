@@ -247,6 +247,12 @@ void CompositeLogger::logv(const char *p_format, va_list p_list, bool p_err) {
 		return;
 	}
 
+	Logger *exclusive = get_exclusive_logger();
+	if (exclusive) {
+		exclusive->logv(p_format, p_list, p_err);
+		return;
+	}
+
 	for (int i = 0; i < loggers.size(); ++i) {
 		va_list list_copy;
 		va_copy(list_copy, p_list);
@@ -260,6 +266,12 @@ void CompositeLogger::log_error(const char *p_function, const char *p_file, int 
 		return;
 	}
 
+	Logger *exclusive = get_exclusive_logger();
+	if (exclusive) {
+		exclusive->log_error(p_function, p_file, p_line, p_code, p_rationale, p_editor_notify, p_type, p_script_backtraces);
+		return;
+	}
+
 	for (int i = 0; i < loggers.size(); ++i) {
 		loggers[i]->log_error(p_function, p_file, p_line, p_code, p_rationale, p_editor_notify, p_type, p_script_backtraces);
 	}
@@ -267,6 +279,11 @@ void CompositeLogger::log_error(const char *p_function, const char *p_file, int 
 
 void CompositeLogger::add_logger(Logger *p_logger) {
 	loggers.push_back(p_logger);
+}
+
+void CompositeLogger::set_exclusive_logger(Logger *p_logger) {
+	DEV_ASSERT(p_logger == nullptr || loggers.has(p_logger));
+	exclusive_logger.store(p_logger, std::memory_order_release);
 }
 
 CompositeLogger::~CompositeLogger() {

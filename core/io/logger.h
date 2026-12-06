@@ -34,6 +34,7 @@
 #include "core/string/ustring.h"
 #include "core/templates/vector.h"
 
+#include <atomic>
 #include <cstdarg>
 
 class FileAccess;
@@ -127,6 +128,7 @@ public:
 
 class CompositeLogger : public Logger {
 	Vector<Logger *> loggers;
+	std::atomic<Logger *> exclusive_logger = nullptr;
 
 public:
 	explicit CompositeLogger(const Vector<Logger *> &p_loggers);
@@ -135,6 +137,10 @@ public:
 	virtual void log_error(const char *p_function, const char *p_file, int p_line, const char *p_code, const char *p_rationale, bool p_editor_notify, ErrorType p_type = ERR_ERROR, const Vector<Ref<ScriptBacktrace>> &p_script_backtraces = {}) override;
 
 	void add_logger(Logger *p_logger);
+
+	// While set, only this one of our loggers receives messages; nullptr restores all of them.
+	void set_exclusive_logger(Logger *p_logger);
+	Logger *get_exclusive_logger() const { return exclusive_logger.load(std::memory_order_acquire); }
 
 	virtual ~CompositeLogger();
 };

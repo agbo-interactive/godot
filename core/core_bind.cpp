@@ -719,16 +719,19 @@ String OS::get_unique_id() const {
 	return ::OS::get_singleton()->get_unique_id();
 }
 
-void OS::add_logger(RequiredParam<Logger> rp_logger) {
-	EXTRACT_PARAM_OR_FAIL(p_logger, rp_logger);
-
+OS::LoggerBind *OS::_get_logger_bind() {
 	if (!logger_bind) {
 		logger_bind = memnew(LoggerBind);
 		::OS::get_singleton()->add_logger(logger_bind);
 	}
+	return logger_bind;
+}
 
-	ERR_FAIL_COND_MSG(logger_bind->loggers.find(p_logger) != -1, "Could not add logger, as it has already been added.");
-	logger_bind->loggers.push_back(p_logger);
+void OS::add_logger(RequiredParam<Logger> rp_logger) {
+	EXTRACT_PARAM_OR_FAIL(p_logger, rp_logger);
+	LoggerBind *bind = _get_logger_bind();
+	ERR_FAIL_COND_MSG(bind->loggers.find(p_logger) != -1, "Could not add logger, as it has already been added.");
+	bind->loggers.push_back(p_logger);
 }
 
 void OS::remove_logger(RequiredParam<Logger> rp_logger) {
@@ -756,6 +759,14 @@ void OS::remove_script_loggers(const ScriptLanguage *p_script) {
 			logger_bind->loggers.erase(logger);
 		}
 	}
+}
+
+void OS::set_engine_loggers_enabled(bool p_enabled) {
+	::OS::get_singleton()->set_exclusive_logger(p_enabled ? nullptr : _get_logger_bind());
+}
+
+bool OS::is_engine_loggers_enabled() const {
+	return ::OS::get_singleton()->get_exclusive_logger() == nullptr;
 }
 
 void OS::_bind_methods() {
@@ -865,6 +876,8 @@ void OS::_bind_methods() {
 
 	ClassDB::bind_method(D_METHOD("add_logger", "logger"), &OS::add_logger);
 	ClassDB::bind_method(D_METHOD("remove_logger", "logger"), &OS::remove_logger);
+	ClassDB::bind_method(D_METHOD("set_engine_loggers_enabled", "enabled"), &OS::set_engine_loggers_enabled);
+	ClassDB::bind_method(D_METHOD("is_engine_loggers_enabled"), &OS::is_engine_loggers_enabled);
 
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "low_processor_usage_mode"), "set_low_processor_usage_mode", "is_in_low_processor_usage_mode");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "low_processor_usage_mode_sleep_usec"), "set_low_processor_usage_mode_sleep_usec", "get_low_processor_usage_mode_sleep_usec");

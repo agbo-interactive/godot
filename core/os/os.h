@@ -386,6 +386,9 @@ public:
 	virtual Error setup_remote_filesystem(const String &p_server_host, int p_port, const String &p_password, String &r_project_path);
 
 	void add_logger(Logger *p_logger);
+	// While set, messages and errors reach only this logger; nullptr restores every logger.
+	void set_exclusive_logger(Logger *p_logger) { _logger->set_exclusive_logger(p_logger); }
+	Logger *get_exclusive_logger() const { return _logger->get_exclusive_logger(); }
 
 	enum PreferredTextureFormat {
 		PREFERRED_TEXTURE_FORMAT_S3TC_BPTC,
